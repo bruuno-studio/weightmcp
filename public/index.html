@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="WeightMCP is a free MCP server that translates classic prompt weights, verbatim locks, blends, negatives, and @img attribute references into natural language for modern AI." />
+  <meta name="theme-color" content="#09090b" />
+  <title>WeightMCP &middot; Bring back prompt weights.</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2309090b'/%3E%3Crect x='1.25' y='1.25' width='29.5' height='29.5' rx='5' fill='none' stroke='%233f3f46' stroke-width='1.5'/%3E%3Cpath d='M9.5 9C7.2 11.9 7.2 20.1 9.5 23M22.5 9C24.8 11.9 24.8 20.1 22.5 23' fill='none' stroke='%23fafafa' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M13.2 11.4C11.7 13.5 11.7 18.5 13.2 20.6M18.8 11.4C20.3 13.5 20.3 18.5 18.8 20.6' fill='none' stroke='%23fafafa' stroke-opacity='0.55' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23fafafa'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./app.js" defer></script>
+</head>
+<body id="top">
+  <div class="bg-atmosphere" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="WeightMCP home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+            <rect x="1" y="1" width="26" height="26" rx="5.5" class="brand-mark-bg" stroke-width="1.5" />
+            <path d="M8.5 8C6.6 10.6 6.6 17.4 8.5 20M19.5 8C21.4 10.6 21.4 17.4 19.5 20" class="brand-mark-outer" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M11.6 10.2C10.4 12 10.4 16 11.6 17.8M16.4 10.2C17.6 12 17.6 16 16.4 17.8" class="brand-mark-inner" stroke-width="1.6" stroke-linecap="round" />
+            <circle cx="14" cy="14" r="1.75" class="brand-mark-core" />
+          </svg>
+        </span>
+        <span class="brand-wordmark">WeightMCP</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#demo">Demo</a>
+        <a href="#playground">Playground</a>
+        <a href="#connect">Connect</a>
+        <a href="#lineage">Lineage</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-outline btn-sm" href="https://kreosus.com/bayilmaz/" target="_blank" rel="noopener noreferrer">Support the project</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 1. Hero: Above-the-Fold MCP Clarity + Side-by-Side Text Comparison -->
+    <section id="demo" class="hero-section" aria-labelledby="hero-heading">
+      <div class="container">
+        <div class="hero-intro">
+          <h1 id="hero-heading" class="hero-title">
+            <span class="hero-lead">Bring back</span>
+            <span class="hero-toy-group"><button
+              type="button"
+              id="hero-weight-toy"
+              class="hero-weight-toy"
+              data-level="2"
+              aria-label="Prompt weights at 1.21x emphasis. Click to cycle weight level."
+              title="Click to cycle prompt weight level"
+            ><span id="hwt-open" class="hwt-bracket hwt-open" aria-hidden="true">((</span><span class="hwt-word">prompt weights</span><span id="hwt-close" class="hwt-bracket hwt-close" aria-hidden="true">))</span><span id="hwt-badge" class="hwt-badge" aria-hidden="true">1.21&times;</span></button><span class="hero-period">.</span></span>
+          </h1>
+          <p class="hero-subtitle">A free MCP server that translates classic prompt weights into natural language for modern AI.</p>
+
+          <div class="hero-actions">
+            <button type="button" id="btn-install-mcp" class="btn btn-primary btn-install">
+              <svg class="install-plug-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                <path d="M6 2.25V5M10 2.25V5M4.25 5H11.75V7.5C11.75 9.57 10.07 11.25 8 11.25C5.93 11.25 4.25 9.57 4.25 7.5V5ZM8 11.25V13.75" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Install MCP</span>
+              <svg class="install-arrow-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+                <path d="M8 3.25V12.25M8 12.25L4.5 8.75M8 12.25L11.5 8.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <button type="button" id="btn-hero-endpoint" class="mcp-pill btn-copy" aria-label="Copy live MCP endpoint URL">
+              <span class="mcp-pill-tag">MCP</span>
+              <code id="hero-mcp-url" class="mcp-pill-url">https://weightmcp.pages.dev/mcp</code>
+              <span class="mcp-pill-divider" aria-hidden="true"></span>
+              <span class="mcp-pill-copy">
+                <span class="copy-icon-wrap" aria-hidden="true">
+                  <svg class="icon-clipboard" viewBox="0 0 16 16" width="13" height="13" fill="none">
+                    <rect x="5.25" y="2.25" width="8.5" height="9.5" rx="1.75" stroke="currentColor" stroke-width="1.35" />
+                    <path d="M10.75 11.75v.5a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5V6.25a1.5 1.5 0 0 1 1.5-1.5h1.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                  </svg>
+                  <svg class="icon-check" viewBox="0 0 16 16" width="13" height="13" fill="none">
+                    <path class="check-path" d="M3.25 8.5L6.5 11.75L12.75 4.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <span class="btn-label">Copy</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div id="showcase-card" class="showcase-shell">
+          <!-- Top Bar: Scene Switcher + Auto-Advance Dots + Generic Mode Switcher -->
+          <div class="stage-bar">
+            <div class="scene-cluster">
+              <div class="gliding-tabs scene-switcher" role="tablist" aria-label="Showcase scenarios">
+                <span class="pill-indicator" aria-hidden="true"></span>
+                <button type="button" class="gliding-tab is-active" role="tab" aria-selected="true" aria-controls="showcase-stage" id="scene-tab-portrait" data-scene="portrait">Portrait</button>
+                <button type="button" class="gliding-tab" role="tab" aria-selected="false" aria-controls="showcase-stage" id="scene-tab-style" data-scene="style">Style Ref</button>
+                <button type="button" class="gliding-tab" role="tab" aria-selected="false" aria-controls="showcase-stage" id="scene-tab-blend" data-scene="blend">Concept Blend</button>
+                <button type="button" class="gliding-tab" role="tab" aria-selected="false" aria-controls="showcase-stage" id="scene-tab-motion" data-scene="motion">Motion</button>
+              </div>
+              <button type="button" id="btn-autoplay" class="autoplay-toggle" aria-label="Pause auto-focus tour" aria-pressed="false" title="Pause or resume token spotlight">
+                <span id="step-dots" class="step-dots" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div class="gliding-tabs model-picker" role="radiogroup" aria-label="Target output mode">
+              <span class="pill-indicator" aria-hidden="true"></span>
+              <button type="button" class="gliding-tab model-option is-active" role="radio" aria-checked="true" data-model="general">General</button>
+              <button type="button" class="gliding-tab model-option" role="radio" aria-checked="false" data-model="image">Image</button>
+              <button type="button" class="gliding-tab model-option" role="radio" aria-checked="false" data-model="video">Video</button>
+              <button type="button" class="gliding-tab model-option" role="radio" aria-checked="false" data-model="compact">Compact</button>
+            </div>
+          </div>
+
+          <!-- Side-by-Side Text Comparison Stage: 01 YOU WRITE | Kinetic Bridge | 02 YOUR AI READS -->
+          <div id="showcase-stage" class="stage-grid" role="tabpanel" aria-labelledby="scene-tab-portrait">
+            <div class="stage-pane syntax-pane">
+              <div class="pane-head">
+                <span class="pane-title">
+                  <span class="pane-step">01</span>
+                  <span class="pane-label">YOU WRITE</span>
+                </span>
+                <span class="pane-hint">Hover or click any token</span>
+              </div>
+
+              <div id="syntax-canvas" class="syntax-canvas" aria-label="Interactive weighted prompt tokens">
+                <span id="true-focus-frame" class="true-focus-frame" aria-hidden="true">
+                  <i class="tf-corner tf-tl"></i>
+                  <i class="tf-corner tf-tr"></i>
+                  <i class="tf-corner tf-bl"></i>
+                  <i class="tf-corner tf-br"></i>
+                </span>
+                <div id="syntax-tokens" class="syntax-tokens"></div>
+              </div>
+
+              <div class="syntax-legend" aria-hidden="true">
+                <span class="legend-item"><i class="legend-dot legend-boost"></i>Boost</span>
+                <span class="legend-item"><i class="legend-dot legend-lower"></i>Soften</span>
+                <span class="legend-item"><i class="legend-dot legend-lock"></i>Lock / Ref</span>
+                <span class="legend-item"><i class="legend-dot legend-neg"></i>Exclude</span>
+              </div>
+            </div>
+
+            <!-- Center Kinetic Weight Bridge -->
+            <div class="stage-bridge" aria-hidden="true">
+              <div id="bridge-badge" class="bridge-badge" data-kind="boost">
+                <span id="bridge-value" class="bridge-value">1.21&times;</span>
+                <span class="bridge-arrow">&rarr;</span>
+              </div>
+            </div>
+
+            <!-- Right Pane: 02 YOUR AI READS -->
+            <div class="stage-pane compiled-pane">
+              <div class="pane-head">
+                <span class="pane-title">
+                  <span class="pane-step">02</span>
+                  <span class="pane-label">YOUR AI READS</span>
+                </span>
+                <span id="compiled-label" class="mode-pill compiled-label">General</span>
+              </div>
+
+              <div class="compiled-canvas">
+                <p id="compiled-prose" class="compiled-prose" aria-live="polite"></p>
+              </div>
+
+              <div class="compiled-foot" aria-hidden="true">
+                <span class="pane-hint">Click any phrase to inspect its weight</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Inspector Strip: Plain-English Insight + Weight Meter + Sliding Number + 4-Stop Weight Dial -->
+          <div class="token-bar">
+            <div class="token-explain">
+              <span id="token-kind-dot" class="token-kind-dot" aria-hidden="true"></span>
+              <p id="token-description" class="token-description" aria-live="polite"></p>
+            </div>
+
+            <div class="token-controls">
+              <span id="token-fixed-badge" class="token-fixed-badge" hidden></span>
+
+              <div id="weight-dial-wrap" class="weight-dial-wrap">
+                <div
+                  id="inspector-meter"
+                  class="inspector-meter"
+                  role="meter"
+                  aria-label="Selected token weight meter"
+                  aria-valuemin="0.1"
+                  aria-valuemax="2.5"
+                  aria-valuenow="1.21"
+                >
+                  <div id="inspector-meter-fill" class="inspector-meter-fill"></div>
+                </div>
+
+                <div class="sliding-number" id="sliding-number" aria-label="Selected token weight">
+                  <span class="digit-slot"><span class="digit-track" data-place="ones"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span>
+                  <span class="digit-sep">.</span>
+                  <span class="digit-slot"><span class="digit-track" data-place="tenths"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span>
+                  <span class="digit-slot"><span class="digit-track" data-place="hundredths"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span>
+                  <span class="digit-unit">&times;</span>
+                </div>
+
+                <div class="weight-dial" role="radiogroup" aria-label="Dial token emphasis">
+                  <button type="button" class="dial-stop" role="radio" aria-checked="false" data-weight="0.6"><span>0.6&times;</span> <em>Subtle</em></button>
+                  <button type="button" class="dial-stop" role="radio" aria-checked="false" data-weight="1.0"><span>1.0&times;</span> <em>Neutral</em></button>
+                  <button type="button" class="dial-stop" role="radio" aria-checked="false" data-weight="1.4"><span>1.4&times;</span> <em>Dominant</em></button>
+                  <button type="button" class="dial-stop" role="radio" aria-checked="false" data-weight="1.8"><span>1.8&times;</span> <em>Extreme</em></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage Action Bar -->
+          <div class="stage-footer">
+            <button type="button" id="btn-edit-playground" class="btn btn-outline">Edit in Playground</button>
+            <button type="button" id="btn-hero-copy" class="btn btn-primary btn-copy">
+              <span class="copy-icon-wrap" aria-hidden="true">
+                <svg class="icon-clipboard" viewBox="0 0 16 16" width="14" height="14" fill="none">
+                  <rect x="5.25" y="2.25" width="8.5" height="9.5" rx="1.75" stroke="currentColor" stroke-width="1.35" />
+                  <path d="M10.75 11.75v.5a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5V6.25a1.5 1.5 0 0 1 1.5-1.5h1.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                </svg>
+                <svg class="icon-check" viewBox="0 0 16 16" width="14" height="14" fill="none">
+                  <path class="check-path" d="M3.25 8.5L6.5 11.75L12.75 4.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span class="btn-label">Copy Prompt + Blueprint</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Minimal Live Playground -->
+    <section id="playground" class="content-section reveal-section" aria-labelledby="playground-heading">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="playground-heading" class="section-title bracket-heading"><span class="bh-head"><span class="bh-open" aria-hidden="true">((</span>Try</span> your <span class="bh-tail">own<span class="bh-close" aria-hidden="true">))</span></span></h2>
+          <p class="section-subtitle">Type any weighted prompt and inspect the parsed hierarchy locally in your browser.</p>
+        </div>
+
+        <div class="playground-card">
+          <div class="playground-grid">
+            <!-- Editor Column -->
+            <div class="playground-editor">
+              <div class="playground-toolbar">
+                <div class="syntax-inserts" aria-label="Quick syntax inserts">
+                  <button type="button" class="insert-chip" data-insert="((dramatic lighting))"><code>(( ))</code></button>
+                  <button type="button" class="insert-chip" data-insert="(rim light:1.4)"><code>(x:1.4)</code></button>
+                  <button type="button" class="insert-chip" data-insert="[subtle fog]"><code>[ ]</code></button>
+                  <button type="button" class="insert-chip" data-insert="&quot;Kodak Portra 400&quot;"><code>"lock"</code></button>
+                  <button type="button" class="insert-chip" data-insert="[cat:dog:0.5]"><code>[A:B:0.5]</code></button>
+                  <button type="button" class="insert-chip" data-insert="(@img1:style:1.3)"><code>@img:style</code></button>
+                  <button type="button" class="insert-chip" data-insert=" --no blurry, neon"><code>--no</code></button>
+                </div>
+
+                <div class="model-select-wrap">
+                  <label class="sr-only" for="target-model">Target mode</label>
+                  <select id="target-model" class="model-select" aria-label="Target mode">
+                    <option value="general" selected>general</option>
+                    <option value="image">image</option>
+                    <option value="video">video</option>
+                    <option value="compact">compact</option>
+                  </select>
+                </div>
+              </div>
+
+              <label class="sr-only" for="prompt-input">Weighted prompt editor</label>
+              <textarea
+                id="prompt-input"
+                class="prompt-textarea"
+                rows="7"
+                maxlength="4000"
+                spellcheck="false"
+                aria-describedby="playground-meta"
+                placeholder="((cinematic portrait)) of (@img2:subject:1.4), &quot;Kodak Portra 400&quot;, [rainy:foggy:0.4] --no blurry, neon"
+              >((cinematic portrait)) of (@img2:subject:1.4) in a [rainy:foggy:0.4] alley, (@img1:style:1.3), "Kodak Portra 400", [distant streetlights] --no blurry, neon, plastic</textarea>
+
+              <div class="playground-footer">
+                <div id="playground-meta" class="char-meta" aria-live="polite">
+                  <span><span id="char-count">0</span> / 4,000</span>
+                  <span id="limit-warning" class="limit-warning" hidden></span>
+                </div>
+                <div class="playground-actions">
+                  <button type="button" id="btn-reset" class="btn btn-ghost btn-sm">Reset</button>
+                  <button type="button" id="btn-clear" class="btn btn-ghost btn-sm">Clear</button>
+                  <button type="button" id="btn-copy-bundle" class="btn btn-primary btn-sm btn-copy">
+                    <span class="copy-icon-wrap" aria-hidden="true">
+                      <svg class="icon-clipboard" viewBox="0 0 16 16" width="13" height="13" fill="none">
+                        <rect x="5.25" y="2.25" width="8.5" height="9.5" rx="1.75" stroke="currentColor" stroke-width="1.35" />
+                        <path d="M10.75 11.75v.5a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5V6.25a1.5 1.5 0 0 1 1.5-1.5h1.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                      </svg>
+                      <svg class="icon-check" viewBox="0 0 16 16" width="13" height="13" fill="none">
+                        <path class="check-path" d="M3.25 8.5L6.5 11.75L12.75 4.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                    <span class="btn-label">Copy Prompt + Blueprint</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Parsed Output Column (Zero-Flash Reconciled DOM) -->
+            <div class="playground-output">
+              <div id="weight-bars-section" class="output-block">
+                <span class="output-label">Weights</span>
+                <div id="weight-bars-list" class="weight-bars-list" aria-live="polite"></div>
+              </div>
+              <div id="parsed-chips" class="parsed-groups" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <!-- Collapsed Disclosure for Raw MCP Blueprint JSON -->
+          <div class="disclosure" id="blueprint-disclosure">
+            <button type="button" id="btn-toggle-blueprint" class="disclosure-trigger" aria-expanded="false" aria-controls="blueprint-drawer">
+              <span class="disclosure-title">
+                <svg class="disclosure-chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                  <path d="M6 3.75L10.25 8L6 12.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Inspect MCP Blueprint JSON</span>
+              </span>
+              <span id="blueprint-model-label" class="disclosure-meta">general</span>
+            </button>
+
+            <div id="blueprint-drawer" class="disclosure-body" aria-hidden="true">
+              <div class="disclosure-inner">
+                <div class="drawer-toolbar">
+                  <code class="drawer-tool-name">compile_weighted_prompt</code>
+                  <button type="button" id="btn-copy-json" class="btn btn-outline btn-sm btn-copy">
+                    <span class="copy-icon-wrap" aria-hidden="true">
+                      <svg class="icon-clipboard" viewBox="0 0 16 16" width="13" height="13" fill="none">
+                        <rect x="5.25" y="2.25" width="8.5" height="9.5" rx="1.75" stroke="currentColor" stroke-width="1.35" />
+                        <path d="M10.75 11.75v.5a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5V6.25a1.5 1.5 0 0 1 1.5-1.5h1.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                      </svg>
+                      <svg class="icon-check" viewBox="0 0 16 16" width="13" height="13" fill="none">
+                        <path class="check-path" d="M3.25 8.5L6.5 11.75L12.75 4.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                    <span class="btn-label">Copy JSON</span>
+                  </button>
+                </div>
+                <pre class="code-block blueprint-pre"><code id="blueprint-json"></code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. One-Click Connect Section -->
+    <section id="connect" class="content-section reveal-section" aria-labelledby="connect-heading">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="connect-heading" class="section-title bracket-heading"><span class="bh-head"><span class="bh-open" aria-hidden="true">((</span>Connect</span> to your <span class="bh-tail">AI<span class="bh-close" aria-hidden="true">))</span></span></h2>
+          <p class="section-subtitle">Point any MCP client to this stateless endpoint, or paste blueprints directly into chat.</p>
+        </div>
+
+        <div class="endpoint-bar">
+          <div class="endpoint-info">
+            <span class="endpoint-label">Endpoint</span>
+            <code id="mcp-endpoint-url" class="endpoint-url">https://weightmcp.pages.dev/mcp</code>
+          </div>
+          <button type="button" id="btn-copy-endpoint" class="btn btn-outline btn-sm btn-copy">
+            <span class="copy-icon-wrap" aria-hidden="true">
+              <svg class="icon-clipboard" viewBox="0 0 16 16" width="13" height="13" fill="none">
+                <rect x="5.25" y="2.25" width="8.5" height="9.5" rx="1.75" stroke="currentColor" stroke-width="1.35" />
+                <path d="M10.75 11.75v.5a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5V6.25a1.5 1.5 0 0 1 1.5-1.5h1.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+              </svg>
+              <svg class="icon-check" viewBox="0 0 16 16" width="13" height="13" fill="none">
+                <path class="check-path" d="M3.25 8.5L6.5 11.75L12.75 4.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span class="btn-label">Copy URL</span>
+          </button>
+        </div>
+
+        <div id="connect-shell" class="connect-shell">
+          <div class="connect-tabs-bar">
+            <div class="gliding-tabs connect-tabs" role="tablist" aria-label="Client setup guides">
+              <span class="pill-indicator" aria-hidden="true"></span>
+              <button type="button" class="gliding-tab setup-tab is-active" role="tab" aria-selected="true" aria-controls="panel-claude" id="tab-claude" data-setup="claude" data-tab-index="0">Claude</button>
+              <button type="button" class="gliding-tab setup-tab" role="tab" aria-selected="false" aria-controls="panel-chatgpt" id="tab-chatgpt" data-setup="chatgpt" data-tab-index="1">ChatGPT</button>
+              <button type="button" class="gliding-tab setup-tab" role="tab" aria-selected="false" aria-controls="panel-gemini-cli" id="tab-gemini-cli" data-setup="gemini-cli" data-tab-index="2">Gemini CLI</button>
+              <button type="button" class="gliding-tab setup-tab" role="tab" aria-selected="false" aria-controls="panel-gemini-gem" id="tab-gemini-gem" data-setup="gemini-gem" data-tab-index="3">Gemini Web (Gem)</button>
+            </div>
+          </div>
+
+          <div class="setup-panels">
+            <div id="panel-claude" class="setup-panel" role="tabpanel" aria-labelledby="tab-claude">
+              <div class="setup-panel-head">
+                <div>
+                  <h3>Claude Desktop &amp; Claude Web</h3>
+                  <p>In <strong>Claude Web</strong>, open <em>Settings &rarr; Connectors &rarr; Add custom connector</em> and paste the endpoint URL. For <strong>Claude Desktop</strong> (<code>claude_desktop_config.json</code>), add:</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm btn-copy btn-copy-setup" data-copy-target="code-claude">
+                  <span class="copy-icon-wrap" aria-hidden="true">
+                    <svg class="icon-clipboard" viewBox="0 0 16 16" width="13" height="13" fill="none">
+                      <rect x="5.25" y="2.25" width="8.5" height="9.5" rx="1.75" stroke="currentColor" stroke-width="1.35" />
+                      <path d="M10.75 11.75v.5a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5V6.25a1.5 1.5 0 0 1 1.5-1.5h1.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                    </svg>
+                    <svg class="icon-check" viewBox="0 0 16 16" width="13" height="13" fill="none">
+                      <path class="check-path" d="M3.25 8.5L6.5 11.75L12.75 4.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                  <span class="btn-label">Copy</span>
+                </button>
+              </div>
+              <pre class="code-block"><code id="code-claude">{
+  "mcpServers": {
+    "weightmcp": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://weightmcp.pages.dev/mcp"]
+    }
+  }
+}</code></pre>
+              <p class="setup-tip">Invoke <code>/weight</code> or ask Claude to compile any weighted prompt with <code>compile_weighted_prompt</code>.</p>
+            </div>
+
+            <div id="panel-chatgpt" class="setup-panel" role="tabpanel" aria-labelledby="tab-chatgpt" hidden>
+              <div class="setup-panel-head">
+                <div>
+                  <h3>ChatGPT Custom MCP Connector</h3>
+                  <p>Open <em>Settings &rarr; Connectors &rarr; Create</em> (with Developer Mode enabled), select <strong>No authentication</strong>, and enter this endpoint:</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm btn-copy btn-copy-setup" data-copy-target="code-chatgpt">
+                  <span class="copy-icon-wrap" aria-hidden="true">
+                    <svg class="icon-clipboard" viewBox="0 0 16 16" width="13" height="13" fill="none">
+                      <rect x="5.25" y="2.25" width="8.5" height="9.5" rx="1.75" stroke="currentColor" stroke-width="1.35" />
+                      <path d="M10.75 11.75v.5a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5V6.25a1.5 1.5 0 0 1 1.5-1.5h1.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                    </svg>
+                    <svg class="icon-check" viewBox="0 0 16 16" width="13" height="13" fill="none">
+                      <path class="check-path" d="M3.25 8.5L6.5 11.75L12.75 4.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                  <span class="btn-label">Copy</span>
+                </button>
+              </div>
+              <pre class="code-block"><code id="code-chatgpt">https://weightmcp.pages.dev/mcp</code></pre>
+              <p class="setup-tip">Write any prompt in classic weighting syntax and ask ChatGPT to compile it for General, Image, Video, or Compact output.</p>
+            </div>
+
+            <div id="panel-gemini-cli" class="setup-panel" role="tabpanel" aria-labelledby="tab-gemini-cli" hidden>
+              <div class="setup-panel-head">
+                <div>
+                  <h3>Gemini CLI</h3>
+                  <p>Add the <code>weightmcp</code> server entry to <code>~/.gemini/settings.json</code> or your project's <code>.gemini/settings.json</code>:</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm btn-copy btn-copy-setup" data-copy-target="code-gemini-cli">
+                  <span class="copy-icon-wrap" aria-hidden="true">
+                    <svg class="icon-clipboard" viewBox="0 0 16 16" width="13" height="13" fill="none">
+                      <rect x="5.25" y="2.25" width="8.5" height="9.5" rx="1.75" stroke="currentColor" stroke-width="1.35" />
+                      <path d="M10.75 11.75v.5a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5V6.25a1.5 1.5 0 0 1 1.5-1.5h1.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                    </svg>
+                    <svg class="icon-check" viewBox="0 0 16 16" width="13" height="13" fill="none">
+                      <path class="check-path" d="M3.25 8.5L6.5 11.75L12.75 4.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                  <span class="btn-label">Copy</span>
+                </button>
+              </div>
+              <pre class="code-block"><code id="code-gemini-cli">{
+  "mcpServers": {
+    "weightmcp": {
+      "httpUrl": "https://weightmcp.pages.dev/mcp"
+    }
+  }
+}</code></pre>
+              <p class="setup-tip">Run <code>/mcp</code> inside Gemini CLI to confirm <code>compile_weighted_prompt</code> and <code>weight</code> are active.</p>
+            </div>
+
+            <div id="panel-gemini-gem" class="setup-panel" role="tabpanel" aria-labelledby="tab-gemini-gem" hidden>
+              <div class="setup-panel-head">
+                <div>
+                  <h3>Gemini Web (Gem)</h3>
+                  <p>Create a Gem with the instructions below, then use <strong>Copy Prompt + Blueprint</strong> above and paste straight into Gemini.</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm btn-copy btn-copy-setup" data-copy-target="code-gemini-gem">
+                  <span class="copy-icon-wrap" aria-hidden="true">
+                    <svg class="icon-clipboard" viewBox="0 0 16 16" width="13" height="13" fill="none">
+                      <rect x="5.25" y="2.25" width="8.5" height="9.5" rx="1.75" stroke="currentColor" stroke-width="1.35" />
+                      <path d="M10.75 11.75v.5a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5V6.25a1.5 1.5 0 0 1 1.5-1.5h1.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                    </svg>
+                    <svg class="icon-check" viewBox="0 0 16 16" width="13" height="13" fill="none">
+                      <path class="check-path" d="M3.25 8.5L6.5 11.75L12.75 4.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                  <span class="btn-label">Copy</span>
+                </button>
+              </div>
+              <pre class="code-block"><code id="code-gemini-gem">You are a WeightMCP Prompt Compiler. When given a WeightMCP JSON blueprint (or MCP output from https://weightmcp.pages.dev/mcp), rewrite clean_base_prompt into one polished natural-language prompt for target_model:
+1. Convey weight_map intensity strictly through intrinsic visual vocabulary; never invent new objects, props, camera angles, or backgrounds.
+2. Front-load Dominant/Extreme (&gt;= 1.26) elements and back-load Minimal (&lt;= 0.65) elements.
+3. Preserve all locked_phrases verbatim.
+4. Keep low-weight (&lt; 1.0) elements subtle rather than deleting them.
+5. For image_references, apply ONLY the specified attribute (style, subject, comp, lighting, palette, texture, pose) at its intensity tier.
+6. For blends, fuse each pair seamlessly at its exact ratio.
+7. Emit negatives as --no flags only when target_model is compact; otherwise translate negatives into natural-language exclusions.
+8. Return only the compiled prompt with zero filler.</code></pre>
+              <p class="setup-tip">Works with Gemini Web, modern natural-language image and video models, or any chat interface that accepts pasted prompts.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Minimal Lineage & Credits Section -->
+    <section id="lineage" class="content-section reveal-section" aria-labelledby="lineage-heading">
+      <div class="container">
+        <div class="lineage-grid">
+          <div class="lineage-story">
+            <h2 id="lineage-heading" class="section-title bracket-heading bracket-heading-soft"><span class="bh-head"><span class="bh-open" aria-hidden="true">[</span>Why</span> prompt weights still <span class="bh-tail">matter<span class="bh-close" aria-hidden="true">]</span></span></h2>
+            <p>
+              Early image generators let creators dial any detail up or down with a pair of parentheses or a colon. Modern natural-language models unlocked far richer composition, yet left creators writing long prose just to push one texture forward and soften another.
+            </p>
+            <p>
+              WeightMCP bridges both worlds cleanly, turning compact visual shorthand into structured intent that modern models express through natural phrasing, without inventing extra objects.
+            </p>
+          </div>
+
+          <aside class="credits-card" aria-labelledby="credits-heading">
+            <h3 id="credits-heading" class="credits-title">Credits &amp; Lineage</h3>
+            <p>WeightMCP doesn't claim to have invented prompt weighting. It brings a beloved workflow back to modern natural-language models.</p>
+            <p>The <code>((word))</code>, <code>(word:1.3)</code>, <code>[word]</code>, and <code>[A:B:0.5]</code> syntax is a tribute to <strong>AUTOMATIC1111</strong> and the <strong>Stable Diffusion WebUI</strong> open-source community, building on early prompt-weighting conventions pioneered by the <strong>VQGAN+CLIP</strong> creators. WeightMCP simply compiles that muscle memory into a deterministic MCP format for today's LLMs and visual models.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-note">WeightMCP &middot; MIT &middot; Free, open-source, zero tracking.</p>
+      <a class="btn btn-outline btn-sm" href="https://kreosus.com/bayilmaz/" target="_blank" rel="noopener noreferrer">Support the project</a>
+    </div>
+  </footer>
+</body>
+</html>
