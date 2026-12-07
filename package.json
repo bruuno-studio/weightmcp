@@ -9,6 +9,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
+    "build:stdio": "esbuild bin/stdio.mjs --bundle --platform=node --format=esm --outfile=dist/stdio.mjs",
     "dev": "wrangler pages dev public",
     "deploy": "wrangler pages deploy public"
   },
