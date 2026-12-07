@@ -9,6 +9,8 @@ WeightMCP is an open-source, stateless [Model Context Protocol (MCP)](https://mo
 
 It lets you write classic weighted prompts (`(emphasis)`, `((strong))`, `[de-emphasis]`, `(explicit:1.4)`, `"locked spans"`, `[blend:A:0.5]`, `--no negatives`, and `(@img1:style:1.3)`) and compiles them in a deterministic, single-pass `O(n)` TypeScript parser into a compact natural-language rewriting blueprint for modern natural-language image and video models.
 
+[![WeightMCP MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/bruuno-studio/weightmcp/badges/card.svg)](https://glama.ai/mcp/servers/bruuno-studio/weightmcp)
+
 ---
 
 ## What Is Prompt Bracketing?
